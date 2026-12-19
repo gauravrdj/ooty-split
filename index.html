@@ -1,2 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#102b26"/><title>Ooty Split</title></head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#102b26"/>
+<title>Ooty Split</title>
+<style>
+html,body{margin:0;min-height:100%;font-family:system-ui,sans-serif;background:#f5f7f2;color:#20352d}
+#boot-status{margin:24px auto;max-width:620px;padding:20px;background:white;border:1px solid #dce5da;border-radius:16px}
+#boot-status h2{margin-top:0}#boot-status code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="root"><div id="boot-status"><h2>Ooty Split</h2><p>Loading app…</p><p>If this message stays here, the app JavaScript did not start.</p></div></div>
+<script>
+(function(){
+ function show(title,detail){
+  var root=document.getElementById('root'); if(!root)return;
+  root.innerHTML='<div id="boot-status"><h2>'+title+'</h2><p>Ooty Split could not start. Please send this diagnostic to ChatGPT.</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere"></pre><p>Try refreshing after the deployment finishes.</p></div>';
+  root.querySelector('pre').textContent=String(detail||'Unknown error');
+ }
+ window.addEventListener('error',function(e){show('App loading error',e.message+'\n'+(e.filename||'')+':'+e.lineno+':'+e.colno);});
+ window.addEventListener('unhandledrejection',function(e){show('App request error',e.reason?.stack||e.reason);});
+})();
+</script>
+<script type="module" src="./src/main.jsx"></script>
+</body>
+</html>
