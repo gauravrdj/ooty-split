@@ -1,0 +1,24 @@
+import express from 'express';
+import cors from 'cors';
+import { MongoClient, ObjectId } from 'mongodb';
+import 'dotenv/config';
+
+const app=express();
+app.use(cors({origin:true,methods:['GET','POST','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-trip-code']}));
+app.use(express.json({limit:'32kb'}));
+const uri=process.env.MONGODB_URI;
+const dbName=process.env.MONGODB_DB||'ooty-split';
+const collectionName=process.env.MONGODB_COLLECTION||'splitwise';
+const tripCode=process.env.TRIP_ACCESS_CODE;
+if(!uri) throw new Error('MONGODB_URI environment variable is required');
+if(!tripCode) throw new Error('TRIP_ACCESS_CODE environment variable is required');
+const client=new MongoClient(uri);
+await client.connect();
+const expenses=client.db(dbName).collection(collectionName);
+app.get('/health',(_req,res)=>res.json({ok:true,service:'ooty-split-api'}));
+app.use('/api', (req,res,next)=>{if(req.get('x-trip-code')!==tripCode)return res.status(401).json({error:'Incorrect trip access code'});next();});
+app.get('/api/expenses',async(_req,res)=>{try{const rows=await expenses.find({}).sort({createdAt:-1}).toArray();res.json({expenses:rows.map(x=>({...x,_id:x._id.toString()}))});}catch(e){console.error(e);res.status(500).json({error:'Could not load expenses'});}});
+app.post('/api/expenses',async(req,res)=>{try{const {title,amount,payer,category,split}=req.body||{};const people=['Gaurav','vishal','Yogesh','hemant','suresh'];if(typeof title!=='string'||!title.trim()||!Number.isFinite(amount)||amount<=0||!people.includes(payer)||typeof category!=='string'||!Array.isArray(split)||!split.length||split.some(p=>!people.includes(p)))return res.status(400).json({error:'Invalid expense details'});const doc={title:title.trim().slice(0,120),amount:Math.round(amount*100)/100,payer,category:category.slice(0,40),split:[...new Set(split)],createdAt:new Date()};const result=await expenses.insertOne(doc);res.status(201).json({expense:{...doc,_id:result.insertedId.toString()}});}catch(e){console.error(e);res.status(500).json({error:'Could not save expense'});}});
+app.delete('/api/expenses/:id',async(req,res)=>{try{if(!ObjectId.isValid(req.params.id))return res.status(400).json({error:'Invalid expense id'});const result=await expenses.deleteOne({_id:new ObjectId(req.params.id)});if(!result.deletedCount)return res.status(404).json({error:'Expense not found'});res.json({ok:true});}catch(e){console.error(e);res.status(500).json({error:'Could not delete expense'});}});
+const port=process.env.PORT||3000;
+app.listen(port,()=>console.log('Ooty Split API listening on '+port));
