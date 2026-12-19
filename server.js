@@ -22,6 +22,7 @@ const database=client.db(dbName);
 const expenses=database.collection(collectionName);
 const upiProfiles=database.collection('upi_profiles');
 const members=database.collection('members');
+await members.createIndex({person:1},{unique:true});
 const PEOPLE=['Gaurav','vishal','Yogesh','hemant','suresh'];
 const sign=payload=>{const body=Buffer.from(JSON.stringify(payload)).toString('base64url');const sig=crypto.createHmac('sha256',secret).update(body).digest('base64url');return body+'.'+sig;};
 const verify=token=>{try{const [body,sig]=String(token||'').split('.');const expected=crypto.createHmac('sha256',secret).update(body).digest();const actual=Buffer.from(sig,'base64url');if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return null;const data=JSON.parse(Buffer.from(body,'base64url').toString());return data.exp>Date.now()?data:null;}catch{return null;}};
