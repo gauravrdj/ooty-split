@@ -4,7 +4,7 @@ import { MongoClient, ObjectId } from 'mongodb';
 import 'dotenv/config';
 
 const app=express();
-app.use(cors({origin:true,methods:['GET','POST','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-trip-code']}));
+app.use(cors({origin:true,methods:['GET','POST','PUT','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-trip-code']}));
 app.use(express.json({limit:'32kb'}));
 const uri=process.env.MONGODB_URI;
 const dbName=process.env.MONGODB_DB||'ooty-split';
