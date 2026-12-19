@@ -4,7 +4,7 @@ import{Plus,Mountain,Wallet,Users,ArrowLeftRight,Trash2,Check,ReceiptText,Refres
 import './style.css';
 
 const PEOPLE=['Gaurav','vishal','Yogesh','hemant','suresh'];
-const API=(import.meta.env.VITE_API_URL||'').replace(/\/$/,'');
+const API=(import.meta.env.VITE_API_URL||(location.hostname.endsWith('.onrender.com')?location.origin:'')).replace(/\/$/,'');
 const CODE_KEY='ooty-trip-access-code';
 function App(){
  const [expenses,setExpenses]=useState([]);
