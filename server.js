@@ -6,7 +6,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 
 const app=express();
-app.use(cors({origin:true,methods:['GET','POST','PUT','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-trip-code','Authorization']}));
+app.use(cors({origin:true,methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],allowedHeaders:['Content-Type','x-trip-code','Authorization']}));
 app.use(express.json({limit:'32kb'}));
 const uri=process.env.MONGODB_URI;
 const dbName=process.env.MONGODB_DB||'ooty-split';
